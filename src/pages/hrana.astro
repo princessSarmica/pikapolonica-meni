@@ -1,0 +1,9 @@
+---
+import MenuPage from '../components/MenuPage.astro';
+import { food } from '../data/menu';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Hrana | Pikapolonica" description="Hrana v lokalu Pikapolonica, Maribor: juhice, malice, sendviči, hamburgerji, pizze in sladice.">
+	<MenuPage menu={food} showAllergens />
+</Layout>

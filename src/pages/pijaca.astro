@@ -1,0 +1,9 @@
+---
+import MenuPage from '../components/MenuPage.astro';
+import { drinks } from '../data/menu';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Pijača | Pikapolonica" description="Pijača v lokalu Pikapolonica, Maribor: kava, čaj, sokovi, pivo, vino, žganje in koktajli.">
+	<MenuPage menu={drinks} />
+</Layout>

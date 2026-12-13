@@ -1,0 +1,182 @@
+---
+import type { Item, Section } from '../data/menu';
+import MenuItem from './MenuItem.astro';
+
+interface Props {
+	section: Section;
+	index: number;
+}
+
+const { section, index } = Astro.props;
+const allItems: Item[] = [...(section.items ?? []), ...(section.groups ?? []).flatMap((g) => g.items)];
+const showPrices = allItems.some((i) => i.prices?.some(Boolean));
+const columns = Math.max(section.columns?.length ?? 1, ...allItems.map((i) => Math.max(...(i.slots ?? [0])) + 1));
+const tilt = index % 2 === 0 ? -4 : 3;
+---
+
+<section class="section" id={section.id} aria-labelledby={`${section.id}-title`}>
+	<header class="head">
+		{section.kicker && <p class="kicker">{section.kicker}</p>}
+		<div class="title-row">
+			<h2 id={`${section.id}-title`} class="title">{section.title}</h2>
+			{section.icon && <img class="icon" src={section.icon} alt="" loading="lazy" decoding="async" style={`--tilt:${tilt}deg`} />}
+		</div>
+		{
+			section.quips && (
+				<div class="quips" style={`--tilt:${tilt / 2}deg`}>
+					{section.quips.map((q) => (
+						<p>{q}</p>
+					))}
+				</div>
+			)
+		}
+	</header>
+
+	{
+		showPrices && section.columns && (
+			<div class="cols" style={`--cols:${columns}`} aria-hidden="true">
+				{section.columns.map((c) => (
+					<span>{c}</span>
+				))}
+			</div>
+		)
+	}
+
+	{
+		section.items && (
+			<ul class="items">
+				{section.items.map((item) => (
+					<MenuItem item={item} columns={columns} showPrices={showPrices} columnLabels={section.labelColumns ? section.columns : undefined} />
+				))}
+			</ul>
+		)
+	}
+
+	{
+		section.groups?.map((group) => (
+			<div class="group">
+				<h3 class="group-title">{group.title}</h3>
+				{group.quip && <p class="group-quip">{group.quip}</p>}
+				<ul class="items">
+					{group.items.map((item) => (
+						<MenuItem item={item} columns={columns} showPrices={showPrices} columnLabels={section.labelColumns ? section.columns : undefined} />
+					))}
+				</ul>
+			</div>
+		))
+	}
+</section>
+
+<style>
+	.section {
+		position: relative;
+		padding: 1.25rem 0 0.5rem;
+	}
+
+	.kicker {
+		margin: 0 0 -0.2rem;
+		color: var(--title);
+		font-size: 1.5rem;
+		line-height: 1.2;
+		transform: rotate(-3deg);
+		transform-origin: left;
+	}
+
+	.title-row {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.title {
+		margin: 0;
+		font-weight: 400;
+		font-size: clamp(2.6rem, 12vw, 3.4rem);
+		line-height: 1.05;
+		color: var(--gold);
+		text-shadow:
+			0 2px 0 rgba(0, 0, 0, 0.35),
+			0 0 18px rgba(0, 0, 0, 0.25);
+		transform: rotate(-3deg);
+		transform-origin: left bottom;
+	}
+
+	.icon {
+		width: clamp(5.5rem, 26vw, 7.5rem);
+		height: clamp(5.5rem, 26vw, 7.5rem);
+		object-fit: contain;
+		flex-shrink: 0;
+		opacity: 0.9;
+		transform: rotate(var(--tilt));
+		filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+	}
+
+	.quips {
+		margin: 0.3rem 0 0.2rem auto;
+		max-width: 85%;
+		text-align: right;
+		color: var(--gold-bright);
+		font-size: 1.3rem;
+		line-height: 1.3;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+		transform: rotate(var(--tilt));
+	}
+
+	.quips p {
+		margin: 0;
+	}
+
+	.cols {
+		display: grid;
+		grid-template-columns: repeat(var(--cols), 4.1rem);
+		gap: 0.35rem;
+		justify-content: end;
+		margin: 0.4rem 0 0.15rem;
+		color: var(--gold-bright);
+		font-size: 1.35rem;
+		text-align: center;
+	}
+
+	.items {
+		display: grid;
+		gap: 0.45rem;
+		margin: 0.6rem 0 0;
+		padding: 0;
+	}
+
+	.group {
+		margin-top: 1rem;
+	}
+
+	.group-title {
+		margin: 0;
+		font-weight: 400;
+		font-size: 2.1rem;
+		color: var(--gold-bright);
+		transform: rotate(-2deg);
+		transform-origin: left;
+	}
+
+	.group-quip {
+		margin: 0;
+		color: var(--title);
+		font-size: 1.25rem;
+		transform: rotate(-2deg);
+	}
+
+	@media (min-width: 52rem) {
+		.icon {
+			width: 9.5rem;
+			height: 9.5rem;
+		}
+
+		.title {
+			font-size: 3.8rem;
+		}
+	}
+
+	.group .items {
+		margin-top: 0.35rem;
+	}
+</style>

@@ -1,0 +1,134 @@
+---
+import { allergens as allergenNames, type Item } from '../data/menu';
+
+interface Props {
+	item: Item;
+	columns: number;
+	showPrices: boolean;
+	columnLabels?: string[];
+}
+
+const { item, columns, showPrices, columnLabels } = Astro.props;
+const slots = item.slots ?? [0];
+const only =
+	!showPrices && columnLabels && slots.length < columnLabels.length
+		? `samo ${slots.map((i) => columnLabels[i].toLowerCase()).join(', ')}`
+		: undefined;
+const allergenLabel = item.allergens?.map((n) => `${n} ${allergenNames[n]}`).join(', ');
+---
+
+<li class:list={['item', { brown: item.brown }]}>
+	<span class="pill">
+		<span class="name">{item.name}</span>
+		{item.note && <span class="note">({item.note})</span>}
+		{only && <span class="note">({only})</span>}
+		{
+			item.allergens && (
+				<a
+					class="allergens"
+					href="#alergeni"
+					data-allergens={item.allergens.join(',')}
+					title={`Alergeni: ${allergenLabel}`}
+					aria-label={`Alergeni: ${allergenLabel}. Pokaži legendo alergenov.`}
+				>
+					{item.allergens.map((n) => `(${n})`).join('')}
+				</a>
+			)
+		}
+	</span>
+	{
+		showPrices && (
+			<span class="prices" style={`--cols:${columns}`}>
+				{Array.from({ length: columns }, (_, i) => {
+					const price = slots.includes(i) ? item.prices?.[i] : undefined;
+					return price ? <span class="price">{price}</span> : <span class="price empty" aria-hidden="true" />;
+				})}
+			</span>
+		)
+	}
+</li>
+
+<style>
+	.item {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		list-style: none;
+	}
+
+	.pill {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.45rem;
+		padding: 0.42rem 1.1rem 0.38rem;
+		border-radius: 999px;
+		background: linear-gradient(180deg, var(--cream-light), var(--cream));
+		color: var(--ink);
+		box-shadow:
+			0 2px 0 rgba(0, 0, 0, 0.25),
+			inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+	}
+
+	.brown .pill {
+		background: linear-gradient(180deg, #a87438, var(--brown));
+		color: var(--cream-light);
+		text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+	}
+
+	.name {
+		font-size: 1.55rem;
+		line-height: 1.15;
+	}
+
+	.note {
+		font-size: 1.2rem;
+		opacity: 0.9;
+	}
+
+	.allergens {
+		color: inherit;
+		text-decoration: underline dotted;
+		text-underline-offset: 3px;
+		padding: 0.35rem 0.2rem;
+		margin: -0.35rem -0.2rem;
+		border-radius: 0.4rem;
+		font-family: var(--sans);
+		font-size: 0.8rem;
+		letter-spacing: 0.02em;
+		opacity: 0.85;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.allergens:hover {
+		opacity: 1;
+		background: rgba(0, 0, 0, 0.08);
+	}
+
+	.prices {
+		display: grid;
+		grid-template-columns: repeat(var(--cols), 4.1rem);
+		gap: 0.35rem;
+	}
+
+	.price {
+		display: grid;
+		place-items: center;
+		height: 2.35rem;
+		border-radius: 999px;
+		background: var(--white);
+		color: var(--ink);
+		font-family: var(--sans);
+		font-weight: 600;
+		font-size: 0.9rem;
+		white-space: nowrap;
+		box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+	}
+
+	.price.empty {
+		visibility: hidden;
+	}
+</style>

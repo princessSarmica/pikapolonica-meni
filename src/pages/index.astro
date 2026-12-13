@@ -1,0 +1,106 @@
+---
+import { business } from '../data/menu';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout>
+	<main class="landing">
+		<img class="logo" src="/assets/svg/pikapolonica-logo.svg" alt="" width="164" height="232" />
+		<h1 class="brand">Pikapolonica</h1>
+		<p class="tagline">Kaj bo danes?</p>
+
+		<nav class="choices" aria-label="Meni">
+			<a href="/pijaca" class="choice">
+				<img src="/assets/svg/pikapolonica-logo-drink.svg" alt="" width="64" height="64" />
+				<span>Pijača</span>
+			</a>
+			<a href="/hrana" class="choice">
+				<img src="/assets/svg/pikapolonica-logo-food.svg" alt="" width="64" height="64" />
+				<span>Hrana</span>
+			</a>
+		</nav>
+	</main>
+
+	<footer class="footer">
+		<span>{business.name}</span>
+		<span>{business.vat}</span>
+		<span>{business.address}</span>
+	</footer>
+</Layout>
+
+<style>
+	.landing {
+		min-height: calc(100dvh - 4rem);
+		display: grid;
+		align-content: center;
+		justify-items: center;
+		gap: 0.25rem;
+		padding: 2rem 1.25rem;
+		text-align: center;
+	}
+
+	.logo {
+		width: min(48vw, 13rem);
+		height: auto;
+		filter: drop-shadow(0 0 14px rgba(239, 216, 166, 0.35)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+	}
+
+	.brand {
+		margin: 0;
+		font-weight: 400;
+		font-size: clamp(3.6rem, 18vw, 6rem);
+		line-height: 1;
+		color: var(--title);
+		text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+	}
+
+	.tagline {
+		margin: 0.25rem 0 1.5rem;
+		color: var(--gold-bright);
+		font-size: clamp(1.7rem, 8vw, 2.3rem);
+		transform: rotate(-4deg);
+	}
+
+	.choices {
+		display: grid;
+		gap: 0.9rem;
+		width: min(100%, 22rem);
+	}
+
+	.choice {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.8rem;
+		padding: 0.55rem 1.5rem 0.5rem;
+		border-radius: 999px;
+		background: linear-gradient(180deg, var(--cream-light), var(--cream));
+		color: var(--ink);
+		text-decoration: none;
+		font-size: 2.3rem;
+		box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+		transition: transform 0.12s;
+	}
+
+	.choice:active {
+		transform: translateY(2px);
+	}
+
+	.choice img {
+		width: 3rem;
+		height: 3rem;
+		object-fit: contain;
+	}
+
+	.footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.25rem 1.5rem;
+		padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+		background: rgba(20, 0, 0, 0.55);
+		color: var(--cream-light);
+		font-family: var(--sans);
+		font-size: 0.95rem;
+	}
+</style>

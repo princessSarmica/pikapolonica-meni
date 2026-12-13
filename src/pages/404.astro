@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Stran ne obstaja | Pikapolonica" description="Te strani ni. Vrni se na meni Pikapolonice.">
+	<main class="lost">
+		<img class="logo" src="/assets/svg/pikapolonica-logo.svg" alt="" width="164" height="232" />
+		<p class="code">404</p>
+		<h1 class="title">Pikapolonica se je izgubila :(</h1>
+		<a class="home" href="/">Nazaj na začetek</a>
+	</main>
+</Layout>
+
+<style>
+	.lost {
+		min-height: 100dvh;
+		display: grid;
+		align-content: center;
+		justify-items: center;
+		gap: 0.5rem;
+		padding: 2rem 1.25rem;
+		text-align: center;
+	}
+
+	.logo {
+		width: min(42vw, 11rem);
+		height: auto;
+		transform: rotate(-18deg);
+		filter: drop-shadow(0 0 14px rgba(239, 216, 166, 0.35)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+	}
+
+	.code {
+		margin: 0.25rem 0 -0.25rem;
+		font-family: var(--sans);
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		line-height: 1;
+		color: var(--gold-bright);
+		font-size: clamp(4.5rem, 24vw, 7rem);
+		text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+	}
+
+	.title {
+		margin: 0;
+		max-width: 22ch;
+		font-weight: 400;
+		font-size: clamp(2.4rem, 11vw, 3.6rem);
+		line-height: 1.15;
+		color: var(--title);
+		text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+	}
+
+	.home {
+		margin-top: 1.5rem;
+		padding: 0.55rem 1.8rem 0.5rem;
+		border-radius: 999px;
+		background: linear-gradient(180deg, var(--cream-light), var(--cream));
+		color: var(--ink);
+		text-decoration: none;
+		font-size: 1.9rem;
+		box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+	}
+
+	.home:active {
+		transform: translateY(2px);
+	}
+</style>

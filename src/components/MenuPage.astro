@@ -1,0 +1,315 @@
+---
+import { allergens, business, type Menu } from '../data/menu';
+import MenuSection from './MenuSection.astro';
+
+interface Props {
+	menu: Menu;
+	showAllergens?: boolean;
+}
+
+const { menu, showAllergens = false } = Astro.props;
+const tabs = [
+	{ href: '/pijaca', label: 'Pijača', slug: 'pijaca' },
+	{ href: '/hrana', label: 'Hrana', slug: 'hrana' },
+];
+---
+
+<header class="topbar">
+	<nav class="tabs" aria-label="Meni">
+		<a href="/" class="home" aria-label="Pikapolonica, domov">
+			<img src={menu.logo} alt="" width="40" height="40" />
+		</a>
+		{
+			tabs.map((t) => (
+				<a href={t.href} class:list={['tab', { active: t.slug === menu.slug }]} aria-current={t.slug === menu.slug ? 'page' : undefined}>
+					{t.label}
+				</a>
+			))
+		}
+	</nav>
+	<nav class="chips" aria-label="Kategorije">
+		{
+			menu.sections.map((s) => (
+				<a href={`#${s.id}`} class="chip">
+					{s.nav ?? s.title}
+				</a>
+			))
+		}
+		{showAllergens && <a href="#alergeni" class="chip chip-allergens">Alergeni</a>}
+	</nav>
+</header>
+
+<main class="page">
+	<section class="hero">
+		<img class="logo" src={menu.logo} alt="Pikapolonica" width="220" height="200" />
+		<h1 class="brand">Pikapolonica</h1>
+		<p class="tagline">
+			{menu.tagline.map((line) => <span>{line}</span>)}
+		</p>
+	</section>
+
+	<div class="sections">
+		{menu.sections.map((section, i) => <MenuSection section={section} index={i} />)}
+
+		{
+			showAllergens && (
+				<section class="allergens" id="alergeni" aria-labelledby="alergeni-title">
+					<h2 id="alergeni-title" class="allergens-title">Alergeni</h2>
+					<ol>
+						{Object.entries(allergens).map(([n, name]) => (
+							<li data-allergen={n}>
+								<span class="num">{n}</span>
+								<span>{name}</span>
+							</li>
+						))}
+					</ol>
+					<p class="allergens-quip">Stoposto maš laktozno intoleranco</p>
+				</section>
+			)
+		}
+	</div>
+
+	<a class="switch" href={menu.slug === 'pijaca' ? '/hrana' : '/pijaca'}>
+		{menu.slug === 'pijaca' ? 'Lačn? Poglej hrano →' : 'Žejn? Poglej pijačo →'}
+	</a>
+</main>
+
+<footer class="footer">
+	<span>{business.name}</span>
+	<span>{business.vat}</span>
+	<span>{business.address}</span>
+</footer>
+
+<script>
+	// Tapping an item's allergen numbers scrolls to the legend and highlights those allergens.
+	document.addEventListener('click', (e) => {
+		const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-allergens]');
+		if (!link) return;
+		const ids = (link.dataset.allergens ?? '').split(',');
+		document.querySelectorAll<HTMLElement>('#alergeni li[data-allergen]').forEach((li) => {
+			li.classList.toggle('hit', ids.includes(li.dataset.allergen ?? ''));
+		});
+		window.clearTimeout(Number(document.body.dataset.allergenTimer));
+		document.body.dataset.allergenTimer = String(
+			window.setTimeout(() => document.querySelectorAll('#alergeni li.hit').forEach((li) => li.classList.remove("hit")), 6000),
+		);
+	});
+</script>
+
+<style>
+	.topbar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		padding-top: env(safe-area-inset-top);
+		background: linear-gradient(180deg, rgba(36, 2, 2, 0.97), rgba(52, 4, 4, 0.92));
+		backdrop-filter: blur(6px);
+		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+	}
+
+	.tabs {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		max-width: 72rem;
+		margin: 0 auto;
+		padding: 0.5rem 0.75rem 0.35rem;
+	}
+
+	.home img {
+		width: 2.5rem;
+		height: 2.5rem;
+		object-fit: contain;
+	}
+
+	.tab {
+		flex: 1;
+		text-align: center;
+		text-decoration: none;
+		font-size: 1.6rem;
+		line-height: 1;
+		padding: 0.45rem 0.5rem 0.4rem;
+		border-radius: 999px;
+		color: var(--cream);
+		border: 1.5px solid rgba(236, 211, 162, 0.35);
+		transition: background 0.15s;
+	}
+
+	.tab.active {
+		background: var(--cream);
+		color: var(--ink);
+		border-color: var(--cream);
+	}
+
+	.chips {
+		display: flex;
+		gap: 0.4rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+		max-width: 72rem;
+		margin: 0 auto;
+		padding: 0.25rem 0.75rem 0.55rem;
+		scroll-snap-type: x proximity;
+	}
+
+	.chips::-webkit-scrollbar {
+		display: none;
+	}
+
+	.chip.chip-allergens {
+		background: var(--gold-bright);
+		color: var(--ink);
+		order: -1;
+	}
+
+	.chip {
+		flex-shrink: 0;
+		scroll-snap-align: start;
+		text-decoration: none;
+		white-space: nowrap;
+		font-size: 1.2rem;
+		padding: 0.2rem 0.85rem 0.15rem;
+		border-radius: 999px;
+		background: var(--brown);
+		color: var(--cream-light);
+	}
+
+	.page {
+		max-width: 72rem;
+		margin: 0 auto;
+		padding: 0 1rem 2rem;
+	}
+
+	.hero {
+		display: grid;
+		justify-items: center;
+		text-align: center;
+		padding: 1.5rem 0 0.5rem;
+	}
+
+	.logo {
+		width: min(52vw, 13rem);
+		height: auto;
+		filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+	}
+
+	.brand {
+		margin: 0.2rem 0 0;
+		font-weight: 400;
+		font-size: clamp(3.4rem, 17vw, 5.5rem);
+		line-height: 1;
+		color: var(--title);
+		text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+	}
+
+	.tagline {
+		display: grid;
+		margin: 0.5rem 0 0;
+		color: var(--gold-bright);
+		font-size: clamp(1.6rem, 7vw, 2.2rem);
+		line-height: 1.25;
+		transform: rotate(-4deg);
+	}
+
+	.sections {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	@media (min-width: 52rem) {
+		.sections {
+			grid-template-columns: 1fr 1fr;
+			column-gap: 3rem;
+			align-items: start;
+		}
+	}
+
+	.allergens {
+		padding-top: 1.25rem;
+	}
+
+	.allergens-title {
+		margin: 0;
+		font-weight: 400;
+		font-size: 3rem;
+		color: var(--gold);
+		transform: rotate(-3deg);
+		transform-origin: left;
+	}
+
+	.allergens ol {
+		list-style: none;
+		margin: 0.5rem 0 0;
+		padding: 0;
+	}
+
+	.allergens li {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0.25rem 0;
+		border-bottom: 1.5px solid rgba(236, 211, 162, 0.55);
+		color: var(--gold-bright);
+		font-size: 1.55rem;
+	}
+
+	.allergens li {
+		transition: background 0.3s, color 0.3s;
+		border-radius: 0.4rem;
+	}
+
+	.allergens li.hit {
+		background: var(--cream);
+		color: var(--ink);
+		padding-left: 0.5rem;
+	}
+
+	.allergens li.hit .num {
+		color: var(--ink);
+		border-color: var(--ink);
+	}
+
+	.num {
+		display: grid;
+		place-items: center;
+		width: 1.7rem;
+		height: 1.7rem;
+		border: 1.5px solid var(--gold);
+		color: var(--gold-bright);
+		font-size: 1.15rem;
+	}
+
+	.allergens-quip {
+		margin: 0.9rem 0 0;
+		text-align: right;
+		color: var(--title);
+		font-size: 1.3rem;
+		transform: rotate(-4deg);
+	}
+
+	.switch {
+		display: block;
+		width: fit-content;
+		margin: 2.5rem auto 0;
+		padding: 0.6rem 1.5rem 0.5rem;
+		border-radius: 999px;
+		background: var(--cream);
+		color: var(--ink);
+		text-decoration: none;
+		font-size: 1.6rem;
+		box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+	}
+
+	.footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.25rem 1.5rem;
+		padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+		background: rgba(20, 0, 0, 0.55);
+		color: var(--cream-light);
+		font-family: var(--sans);
+		font-size: 0.95rem;
+		text-align: center;
+	}
+</style>

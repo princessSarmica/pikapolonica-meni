@@ -1,0 +1,108 @@
+/* Mervale Script: used if installed on the device or once added to public/fonts.
+   Yesteryear (Google Fonts) is the stand-in. */
+@font-face {
+	font-family: 'Mervale Script';
+	src: local('Mervale Script'), local('MervaleScript-Regular');
+	font-display: swap;
+}
+
+:root {
+	--script: 'Mervale Script', 'Yesteryear', cursive;
+	--sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+	--bg-dark: #2a0303;
+	--cream: #ecd3a2;
+	--cream-light: #f4e2bd;
+	--brown: #9c6a32;
+	--ink: #2a1a0e;
+	--gold: #c8924a;
+	--gold-bright: #f0b93a;
+	--title: #efd8a6;
+	--white: #fff;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 7.5rem;
+	-webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 52rem) {
+	html {
+		font-size: 112.5%;
+	}
+}
+
+@media (min-width: 80rem) {
+	html {
+		font-size: 125%;
+	}
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	min-height: 100dvh;
+	color: var(--title);
+	font-family: var(--script);
+	background-color: var(--bg-dark);
+	position: relative;
+}
+
+/* Background: CSS glow gradient + code-generated grain, sharp at any size.
+   Both layers are fixed (background-attachment: fixed is unreliable on phones). */
+body::before,
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+}
+
+body::before {
+	/* Brush-stroke photo by Josep Martins (Unsplash), multiplied over the red gradient */
+	background:
+		url('/assets/brush-overlay.webp') center / cover no-repeat,
+		linear-gradient(180deg, rgba(10, 0, 0, 0.7) 0%, rgba(10, 0, 0, 0) 11%),
+		linear-gradient(0deg, rgba(10, 0, 0, 0.55) 0%, rgba(10, 0, 0, 0) 25%),
+		radial-gradient(ellipse 55% 30% at 45% 28%, rgba(240, 8, 18, 0.6), transparent 70%),
+		radial-gradient(ellipse 40% 26% at 74% 72%, rgba(225, 6, 16, 0.5), transparent 70%),
+		radial-gradient(ellipse 110% 85% at 50% 38%, #e0060f 0%, #a8030c 36%, #62010a 66%, #1f0003 100%);
+	background-blend-mode: multiply, normal, normal, normal, normal, normal;
+}
+
+/* Mottled texture (one stretched layer, no visible tiles) + fine grain */
+body::after {
+	opacity: 0.5;
+	mix-blend-mode: multiply;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1600'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0025 0.007' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.32 0 0 0 0 0 0 0 0 0 0 2 0 0 0 -0.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") center / cover no-repeat,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0 0 0 0 0 0 0 0 0 0.9 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 512px 512px repeat;
+}
+
+img {
+	max-width: 100%;
+	display: block;
+}
+
+a {
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 2px solid var(--gold-bright);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
