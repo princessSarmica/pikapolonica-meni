@@ -58,7 +58,7 @@ export const drinks: Menu = {
 	slug: 'pijaca',
 	label: 'Pijača',
 	tagline: ['Spij neke.', 'Vidim, da si žejn.'],
-	logo: A + 'pikapolonica-logo-drink.svg',
+	logo: '/assets/logos/pikapolonica-logo-drink.webp',
 	sections: [
 		{
 			id: 'kava',
@@ -245,7 +245,7 @@ export const food: Menu = {
 	slug: 'hrana',
 	label: 'Hrana',
 	tagline: ['Boš jedo al boš gledo?', 'Odločitev je tvoja.'],
-	logo: A + 'pikapolonica-logo-food.svg',
+	logo: '/assets/logos/pikapolonica-logo-food.webp',
 	sections: [
 		{
 			id: 'juhice',
