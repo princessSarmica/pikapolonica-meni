@@ -1,13 +1,5 @@
-/* Mervale Script: used if installed on the device or once added to public/fonts.
-   Yesteryear (Google Fonts) is the stand-in. */
-@font-face {
-	font-family: 'Mervale Script';
-	src: local('Mervale Script'), local('MervaleScript-Regular');
-	font-display: swap;
-}
-
 :root {
-	--script: 'Mervale Script', 'Yesteryear', cursive;
+	--script: 'Agbalumo', cursive;
 	--sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
 	--bg-dark: #2a0303;
