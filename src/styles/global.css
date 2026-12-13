@@ -93,8 +93,81 @@ a {
 	outline-offset: 3px;
 }
 
+/* Page transitions (browsers without support just switch pages normally) */
+@view-transition {
+	navigation: auto;
+}
+
+main {
+	view-transition-name: page;
+}
+
+.topbar {
+	view-transition-name: topbar;
+}
+
+.footer {
+	view-transition-name: footer;
+}
+
+::view-transition-group(page) {
+	animation-duration: 0.35s;
+}
+
+html:active-view-transition-type(forward) {
+	&::view-transition-old(page) {
+		animation: 0.35s ease-in both slide-to-left;
+	}
+	&::view-transition-new(page) {
+		animation: 0.35s ease-out both slide-from-right;
+	}
+}
+
+html:active-view-transition-type(backward) {
+	&::view-transition-old(page) {
+		animation: 0.35s ease-in both slide-to-right;
+	}
+	&::view-transition-new(page) {
+		animation: 0.35s ease-out both slide-from-left;
+	}
+}
+
+@keyframes slide-to-left {
+	to {
+		transform: translateX(-35%);
+		opacity: 0;
+	}
+}
+
+@keyframes slide-from-right {
+	from {
+		transform: translateX(35%);
+		opacity: 0;
+	}
+}
+
+@keyframes slide-to-right {
+	to {
+		transform: translateX(35%);
+		opacity: 0;
+	}
+}
+
+@keyframes slide-from-left {
+	from {
+		transform: translateX(-35%);
+		opacity: 0;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
 	}
 }

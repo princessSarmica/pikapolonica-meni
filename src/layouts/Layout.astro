@@ -22,6 +22,23 @@ const { title = 'Pikapolonica', description = 'Meni lokala Pikapolonica, Maribor
 		<link href="https://fonts.googleapis.com/css2?family=Agbalumo&display=swap" rel="stylesheet" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		<script is:inline>
+			// Page slide direction: start -> Pijača -> Hrana slides left, going back slides right.
+			(() => {
+				const order = { '/': 0, '/pijaca': 1, '/hrana': 2 };
+				const pos = (path) => order[path.replace(/\/+$/, '') || '/'];
+				addEventListener('pagereveal', (e) => {
+					const from = pos(sessionStorage.getItem('pp-last-path') || '');
+					const to = pos(location.pathname);
+					if (e.viewTransition && from !== undefined && to !== undefined && from !== to) {
+						e.viewTransition.types.add(to > from ? 'forward' : 'backward');
+					}
+				});
+				const remember = () => sessionStorage.setItem('pp-last-path', location.pathname);
+				addEventListener('pageswap', remember);
+				addEventListener('pagehide', remember);
+			})();
+		</script>
 	</head>
 	<body>
 		<slot />
