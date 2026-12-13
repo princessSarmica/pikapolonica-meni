@@ -18,7 +18,8 @@ export type Section = {
 	/** Label in the category bar (defaults to title). */
 	nav?: string;
 	kicker?: string;
-	quips?: string[];
+	/** A quip can be { text, cream: true } to show it in cream instead of gold. */
+	quips?: (string | { text: string; cream: true })[];
 	icon?: string;
 	/** Without prices, label items available in only some columns ("samo topli"). */
 	labelColumns?: boolean;
@@ -252,7 +253,7 @@ export const food: Menu = {
 			nav: 'Juhice',
 			kicker: 'Topli obroki',
 			title: 'Juhice',
-			quips: ['Kaj si te naj začnem, brez juhice', 'Jaz bi mrzlo juho, prosim!', 'Kaj je s tabo vse vredi?'],
+			quips: ['Kaj si te naj začnem, brez juhice', 'Jaz bi mrzlo juho, prosim!', { text: 'Kaj je s tabo vse vredi?', cream: true }],
 			icon: A + 'people-logo.svg',
 			items: [
 				{ name: 'Goveja', allergens: [1, 2, 7] },

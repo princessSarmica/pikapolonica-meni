@@ -24,9 +24,7 @@ const tilt = index % 2 === 0 ? -4 : 3;
 		{
 			section.quips && (
 				<div class="quips" style={`--tilt:${tilt / 2}deg`}>
-					{section.quips.map((q) => (
-						<p>{q}</p>
-					))}
+					{section.quips.map((q) => (typeof q === 'string' ? <p>{q}</p> : <p class="cream">{q.text}</p>))}
 				</div>
 			)
 		}
@@ -125,6 +123,10 @@ const tilt = index % 2 === 0 ? -4 : 3;
 
 	.quips p {
 		margin: 0;
+	}
+
+	.quips .cream {
+		color: var(--title);
 	}
 
 	.cols {
