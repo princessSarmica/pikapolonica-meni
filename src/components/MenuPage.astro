@@ -81,6 +81,49 @@ const tabs = [
 </footer>
 
 <script>
+	// On a computer, the category bar scrolls with the mouse: drag it, or use the wheel.
+	const chips = document.querySelector<HTMLElement>('.chips');
+	if (chips) {
+		let startX = 0;
+		let startScroll = 0;
+		let dragging = false;
+		let moved = false;
+		chips.addEventListener('pointerdown', (e) => {
+			if (e.pointerType !== 'mouse' || e.button !== 0) return;
+			dragging = true;
+			moved = false;
+			startX = e.clientX;
+			startScroll = chips.scrollLeft;
+		});
+		chips.addEventListener('pointermove', (e) => {
+			if (!dragging) return;
+			const dx = e.clientX - startX;
+			if (!moved && Math.abs(dx) > 5) {
+				moved = true;
+				chips.classList.add('dragging');
+				chips.setPointerCapture(e.pointerId);
+			}
+			if (moved) chips.scrollLeft = startScroll - dx;
+		});
+		const stop = () => {
+			dragging = false;
+			chips.classList.remove('dragging');
+		};
+		chips.addEventListener('pointerup', stop);
+		chips.addEventListener('pointercancel', stop);
+		// A drag should not also open the category it started on.
+		chips.addEventListener('click', (e) => {
+			if (moved) e.preventDefault();
+			moved = false;
+		}, true);
+		chips.addEventListener('dragstart', (e) => e.preventDefault());
+		chips.addEventListener('wheel', (e) => {
+			if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || chips.scrollWidth <= chips.clientWidth) return;
+			e.preventDefault();
+			chips.scrollLeft += e.deltaY;
+		}, { passive: false });
+	}
+
 	// Tapping an item's allergen numbers scrolls to the legend and highlights those allergens.
 	document.addEventListener('click', (e) => {
 		const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-allergens]');
@@ -152,6 +195,18 @@ const tabs = [
 		scroll-snap-type: x proximity;
 	}
 
+	@media (pointer: fine) {
+		.chips {
+			cursor: grab;
+		}
+	}
+
+	.chips.dragging {
+		cursor: grabbing;
+		scroll-snap-type: none;
+		user-select: none;
+	}
+
 	.chips::-webkit-scrollbar {
 		display: none;
 	}
@@ -213,12 +268,13 @@ const tabs = [
 
 	.sections {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 0.75rem;
 	}
 
 	@media (min-width: 52rem) {
 		.sections {
-			grid-template-columns: 1fr 1fr;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			column-gap: 3rem;
 			align-items: start;
 		}
@@ -277,6 +333,10 @@ const tabs = [
 		border: 1.5px solid var(--gold);
 		color: var(--gold-bright);
 		font-size: 1.15rem;
+		/* Agbalumo's digits sit low in their line box, so lift them to the visual middle. */
+		box-sizing: border-box;
+		line-height: 1;
+		padding-bottom: 0.35em;
 	}
 
 	.allergens-quip {

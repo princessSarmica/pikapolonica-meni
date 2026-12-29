@@ -23,13 +23,13 @@ const { title = 'Pikapolonica', description = 'Meni lokala Pikapolonica, Maribor
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<script is:inline>
-			// Slide between Pijača and Hrana (left/right); every other page change is instant.
+			// Slide left/right between the start page, Pijača and Hrana; every other page change is instant.
 			(() => {
-				const order = { '/pijaca': 1, '/hrana': 2 };
-				const pos = (path) => order[path.replace(/\/+$/, '')];
+				const order = { '/': 0, '/pijaca': 1, '/hrana': 2 };
+				const pos = (path) => (path ? order[path.replace(/\/+$/, '') || '/'] : undefined);
 				addEventListener('pagereveal', (e) => {
 					if (!e.viewTransition) return;
-					const from = pos(sessionStorage.getItem('pp-last-path') || '');
+					const from = pos(sessionStorage.getItem('pp-last-path'));
 					const to = pos(location.pathname);
 					if (from === undefined || to === undefined || from === to) {
 						e.viewTransition.skipTransition();
@@ -47,6 +47,10 @@ const { title = 'Pikapolonica', description = 'Meni lokala Pikapolonica, Maribor
 				});
 				addEventListener('pagehide', remember);
 			})();
+		</script>
+		<!-- Get the next page ready while the pointer is on its link, so the slide starts without waiting for it. -->
+		<script type="speculationrules" is:inline>
+			{ "prerender": [{ "where": { "href_matches": ["/", "/pijaca", "/hrana"] }, "eagerness": "moderate" }] }
 		</script>
 	</head>
 	<body>

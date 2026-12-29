@@ -47,6 +47,11 @@ body {
 	position: relative;
 }
 
+/* Tilted titles and icons must never make the page wider than the phone screen. */
+main {
+	overflow-x: clip;
+}
+
 /* Background: CSS glow gradient + code-generated grain, sharp at any size.
    Both layers are fixed (background-attachment: fixed is unreliable on phones). */
 body::before,
@@ -110,52 +115,60 @@ main {
 	view-transition-name: footer;
 }
 
+/* Only the menu itself slides; the background stays still, so there is less to redraw. */
+::view-transition-old(root),
+::view-transition-new(root),
 ::view-transition-group(page) {
-	animation-duration: 0.35s;
+	animation: none;
+}
+
+html {
+	--slide-ease: cubic-bezier(0.45, 0, 0.25, 1);
+	--slide-time: 0.7s;
 }
 
 html:active-view-transition-type(forward) {
 	&::view-transition-old(page) {
-		animation: 0.35s ease-in both slide-to-left;
+		animation: var(--slide-time) var(--slide-ease) both slide-to-left;
 	}
 	&::view-transition-new(page) {
-		animation: 0.35s ease-out both slide-from-right;
+		animation: var(--slide-time) var(--slide-ease) both slide-from-right;
 	}
 }
 
 html:active-view-transition-type(backward) {
 	&::view-transition-old(page) {
-		animation: 0.35s ease-in both slide-to-right;
+		animation: var(--slide-time) var(--slide-ease) both slide-to-right;
 	}
 	&::view-transition-new(page) {
-		animation: 0.35s ease-out both slide-from-left;
+		animation: var(--slide-time) var(--slide-ease) both slide-from-left;
 	}
 }
 
 @keyframes slide-to-left {
 	to {
-		transform: translateX(-35%);
+		transform: translate3d(-18%, 0, 0);
 		opacity: 0;
 	}
 }
 
 @keyframes slide-from-right {
 	from {
-		transform: translateX(35%);
+		transform: translate3d(18%, 0, 0);
 		opacity: 0;
 	}
 }
 
 @keyframes slide-to-right {
 	to {
-		transform: translateX(35%);
+		transform: translate3d(18%, 0, 0);
 		opacity: 0;
 	}
 }
 
 @keyframes slide-from-left {
 	from {
-		transform: translateX(-35%);
+		transform: translate3d(-18%, 0, 0);
 		opacity: 0;
 	}
 }
